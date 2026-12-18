@@ -1,0 +1,33 @@
+{
+  "kem": [
+    {
+      "name": "ml-kem-1024",
+      "description": "ML-KEM-1024",
+      "publicKeySize": 1568,
+      "privateKeySize": 3168,
+      "keySize": 32,
+      "encryptedKeySize": 1568,
+      "functions": {
+        "keypair": "PQCLEAN_MLKEM1024_CLEAN_crypto_kem_keypair",
+        "enc": "PQCLEAN_MLKEM1024_CLEAN_crypto_kem_enc",
+        "dec": "PQCLEAN_MLKEM1024_CLEAN_crypto_kem_dec"
+      }
+    }
+  ],
+  "sign": [
+    {
+      "name": "ml-dsa-44",
+      "description": "ML-DSA-44",
+      "publicKeySize": 1312,
+      "privateKeySize": 2560,
+      "signatureSize": 2420,
+      "functions": {
+        "keypair": "PQCLEAN_MLDSA44_CLEAN_crypto_sign_keypair",
+        "signature": "PQCLEAN_MLDSA44_CLEAN_crypto_sign_signature",
+        "sign": "PQCLEAN_MLDSA44_CLEAN_crypto_sign",
+        "verify": "PQCLEAN_MLDSA44_CLEAN_crypto_sign_verify",
+        "open": "PQCLEAN_MLDSA44_CLEAN_crypto_sign_open"
+      }
+    }
+  ]
+}

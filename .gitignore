@@ -1,0 +1,12 @@
+﻿node_modules/
+dist/
+coverage/
+flash-keys/
+flash-keys-output/
+mlkem-public.key
+identity.kem.private
+identity.sign.private
+*.private
+*-private.key
+*.aegis-*.tmp
+

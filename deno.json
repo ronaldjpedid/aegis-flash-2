@@ -1,0 +1,48 @@
+{
+  "name": "@ronaldjpedid/aegis-flash",
+  "version": "2.0.0",
+  "license": "MIT",
+  "nodeModulesDir": "none",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cli": "./src/cli.ts",
+    "./mcp/stdio": "./src/mcp/stdio.ts",
+    "./mcp/http": "./src/mcp/http.ts"
+  },
+  "compilerOptions": {
+    "lib": ["deno.ns", "deno.unstable", "deno.window"],
+    "strict": true
+  },
+  "imports": {
+    "@modelcontextprotocol/server": "npm:@modelcontextprotocol/server@2.5.0",
+    "@modelcontextprotocol/server/stdio": "npm:@modelcontextprotocol/server@2.5.0/stdio",
+    "zod/v4": "npm:zod@4.2.0/v4"
+  },
+  "publish": {
+    "include": [
+      "README.md",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
+      "src/**",
+      "wasm/gen/algorithms.json",
+      "wasm/gen/pqclean.wasm"
+    ],
+    "exclude": ["tests/**"]
+  },
+  "tasks": {
+    "start": "deno run --allow-read=wasm/gen,. --allow-write=. src/cli.ts",
+    "mcp:stdio": "deno run --allow-read=wasm/gen --allow-env=AEGIS_MCP_FILESYSTEM_MODE,AEGIS_MCP_ALLOWED_DIRS,AEGIS_MCP_ALLOW_PRIVATE_KEY_RETURN,AEGIS_MCP_ALLOW_PLAINTEXT_RETURN,AEGIS_MCP_MAX_BYTES,AEGIS_MCP_MAX_FILE_BYTES,AEGIS_MCP_HOST,AEGIS_MCP_PORT,AEGIS_MCP_TOKEN,AEGIS_MCP_ALLOWED_HOSTS,AEGIS_MCP_ALLOWED_ORIGINS src/mcp/stdio.ts",
+    "mcp:http": "deno run --allow-read=wasm/gen --allow-net=127.0.0.1:8000 --allow-env=AEGIS_MCP_FILESYSTEM_MODE,AEGIS_MCP_ALLOWED_DIRS,AEGIS_MCP_ALLOW_PRIVATE_KEY_RETURN,AEGIS_MCP_ALLOW_PLAINTEXT_RETURN,AEGIS_MCP_MAX_BYTES,AEGIS_MCP_MAX_FILE_BYTES,AEGIS_MCP_HOST,AEGIS_MCP_PORT,AEGIS_MCP_TOKEN,AEGIS_MCP_ALLOWED_HOSTS,AEGIS_MCP_ALLOWED_ORIGINS src/mcp/http.ts",
+    "check": "deno check src/index.ts src/cli.ts src/mcp/stdio.ts src/mcp/http.ts",
+    "test": "deno test --allow-read --allow-write --allow-run tests/",
+    "lint": "deno lint src/ tests/",
+    "fmt": "deno fmt src/ tests/",
+    "fmt:check": "deno fmt --check src/ tests/"
+  },
+  "fmt": {
+    "include": ["src/", "tests/"]
+  },
+  "lint": {
+    "include": ["src/", "tests/"]
+  }
+}
