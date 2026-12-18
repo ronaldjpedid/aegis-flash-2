@@ -330,6 +330,11 @@ export function createAegisMcpServer(config: McpConfiguration): McpServer {
           } finally {
             ciphertext.fill(0);
           }
+          if (plaintext.length > config.maxByteArrayBytes) {
+            throw new RangeError(
+              `Plaintext exceeds configured MCP byte limit of ${config.maxByteArrayBytes}`,
+            );
+          }
           return result({ plaintextBase64: encodeBase64(plaintext) });
         }
 

@@ -48,7 +48,10 @@ function parseArguments(args: string[]): ParsedArguments {
       positional.push(arg);
       continue;
     }
-    const [name, inlineValue] = arg.slice(2).split("=", 2);
+    const option = arg.slice(2);
+    const separator = option.indexOf("=");
+    const name = separator < 0 ? option : option.slice(0, separator);
+    const inlineValue = separator < 0 ? undefined : option.slice(separator + 1);
     if (!name || options.has(name)) {
       throw new TypeError(`Invalid or repeated option: ${arg}`);
     }
@@ -60,7 +63,7 @@ function parseArguments(args: string[]): ParsedArguments {
       continue;
     }
     const value = inlineValue ?? args[++index];
-    if (!value || value.startsWith("--")) {
+    if (!value || (inlineValue === undefined && value.startsWith("--"))) {
       throw new TypeError(`--${name} requires a value`);
     }
     options.set(name, value);

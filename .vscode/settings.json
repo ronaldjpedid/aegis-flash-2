@@ -1,0 +1,21 @@
+{
+  "deno.enable": true,
+  "deno.config": "./deno.json",
+  "deno.lint": true,
+  "deno.testing.args": [
+    "--no-prompt",
+    "--allow-read",
+    "--allow-write",
+    "--allow-run",
+    "--allow-env=AEGIS_MCP_FILESYSTEM_MODE,AEGIS_MCP_ALLOWED_DIRS,AEGIS_MCP_ALLOW_PRIVATE_KEY_RETURN,AEGIS_MCP_ALLOW_PLAINTEXT_RETURN,AEGIS_MCP_MAX_BYTES,AEGIS_MCP_MAX_FILE_BYTES,AEGIS_MCP_HOST,AEGIS_MCP_PORT,AEGIS_MCP_TOKEN,AEGIS_MCP_ALLOWED_HOSTS,AEGIS_MCP_ALLOWED_ORIGINS",
+    "--allow-net=127.0.0.1"
+  ],
+  "deno.codeLens.testArgs": [
+    "--no-prompt",
+    "--allow-read",
+    "--allow-write",
+    "--allow-run",
+    "--allow-env=AEGIS_MCP_FILESYSTEM_MODE,AEGIS_MCP_ALLOWED_DIRS,AEGIS_MCP_ALLOW_PRIVATE_KEY_RETURN,AEGIS_MCP_ALLOW_PLAINTEXT_RETURN,AEGIS_MCP_MAX_BYTES,AEGIS_MCP_MAX_FILE_BYTES,AEGIS_MCP_HOST,AEGIS_MCP_PORT,AEGIS_MCP_TOKEN,AEGIS_MCP_ALLOWED_HOSTS,AEGIS_MCP_ALLOWED_ORIGINS",
+    "--allow-net=127.0.0.1"
+  ]
+}

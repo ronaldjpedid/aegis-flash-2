@@ -7,15 +7,30 @@ same core is available as a Deno library, CLI, and optional Model Context
 Protocol (MCP) server.
 
 > **WASM provenance:** The previous untraceable PQClean binary has been replaced
-> by a minimal artifact built from pinned ML-KEM/ML-DSA sources. Rebuild details,
-> source commits, compiler version, artifact hash, and bundled upstream license
-> files are documented in [wasm/BUILDING.md](wasm/BUILDING.md) and
+> by a minimal artifact built from pinned ML-KEM/ML-DSA sources. Rebuild
+> details, source commits, compiler version, artifact hash, and bundled upstream
+> license files are documented in [wasm/BUILDING.md](wasm/BUILDING.md) and
 > [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Requirements
 
 - Deno 2.x. This source tree was validated with Deno 2.9.9.
 - No Node.js runtime is used by the product.
+
+## Why Deno
+
+Deno provides one TypeScript runtime for the CLI, library, and MCP server
+without requiring Node.js. Its permission model lets each process be granted
+only the filesystem, environment, or network access it needs. The
+TypeScript/JavaScript orchestration also runs with managed memory instead of
+application-managed raw pointers, reducing exposure to common memory errors such
+as use-after-free and invalid-pointer access.
+
+This is a risk reduction, not an end-to-end memory-safety guarantee. The
+ML-KEM/ML-DSA implementation is C compiled to WebAssembly: WebAssembly confines
+linear memory, but does not prevent bugs within the module or cryptographic
+logic flaws. Key handling and JavaScript/WebAssembly zeroization remain
+best-effort, and the product has not had an independent security audit.
 
 ## Install and run
 
@@ -137,12 +152,24 @@ the raw key files are not encrypted with a passphrase.
   at 16 MiB plaintext; the streaming file API can be bounded with
   `maxInputBytes`.
 
-These are algorithm names and software implementations, not a claim that AEGIS
-Flash is FIPS 140 validated, independently certified, or immune to quantum or
-classical attacks. The application does not implement a file-signing command;
-ML-DSA is used to bind the identity's public keys.
+### Post-quantum scope
+
+ML-KEM-1024 and ML-DSA-44 are post-quantum public-key algorithms standardized by
+NIST in FIPS 203 and FIPS 204. They provide key encapsulation and identity
+binding, respectively. AES-256-GCM and HKDF-SHA-256 are conventional symmetric
+and hash-based cryptographic primitives, not post-quantum public-key algorithms;
+AES-256 provides a larger key-search margin against known generic quantum search
+attacks. This combination is not a guarantee that the complete product is
+quantum-proof. The application does not implement a file-signing command; ML-DSA
+is used to bind the identity's public keys, not to sign user files.
+
+These algorithm names and software implementations do not mean AEGIS Flash is
+FIPS 140 validated, independently certified, or immune to quantum or classical
+attacks.
 
 ## MCP server
+
+For agent-host setup and key-handling guidance, see [AGENTS.md](AGENTS.md).
 
 The MCP server exposes identity generation and verification, encryption, and
 decryption tools. It defaults to `bytes` mode, which has no filesystem tool
@@ -187,19 +214,29 @@ deno task fmt:check
 deno task lint
 deno task check
 deno task test
+deno task test:coverage
 deno publish --dry-run --allow-dirty
 git diff --check
 ```
 
 The tests exercise cryptographic round trips, tampering and malformed
 containers, file permissions and cleanup, MCP tool registration and policies,
-and a real CLI subprocess round trip. The CLI test requires Deno's `--allow-run`
-permission, included in `deno task test`.
+and real CLI, loopback HTTP and stdio subprocess workflows. Test-only
+environment permission is limited to the MCP configuration variables, and
+network permission is limited to `127.0.0.1`; product runtime tasks are
+unchanged. Subprocesses use scoped permissions and `--no-prompt`.
 
-The publish dry-run validates packaging without publishing. Passing local
-checks is integration evidence, not independent cryptographic review. Remote
-CI and external security review remain outstanding release gates. Review the
-exact worktree before staging; do not commit, push, or publish without explicit
+`deno task test:coverage` starts from fresh profiles and produces
+application-only LCOV/HTML and module-inventory summaries under `coverage/`.
+Vendored code and test helpers are excluded. Modules with no coverage record are
+explicit gaps and fail the CI gate instead of silently disappearing from the
+metric. See [CONTRIBUTING.md](CONTRIBUTING.md) for thresholds, report tasks and
+test isolation.
+
+The publish dry-run validates packaging without publishing. Passing local checks
+is integration evidence, not independent cryptographic review. Remote CI and
+external security review remain outstanding release gates. Review the exact
+worktree before staging; do not commit, push, or publish without explicit
 authorization.
 
 ## Security limitations
