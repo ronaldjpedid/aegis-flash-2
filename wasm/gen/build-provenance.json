@@ -1,0 +1,92 @@
+{
+  "artifact": "aegis-pqc.wasm",
+  "sha256": "1eea52aca1d02378c315a058f66fb4963694c226878206eb20cb6cf9f9d3b98d",
+  "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5)",
+  "toolchain_bootstrap": {
+    "repository": "https://github.com/emscripten-core/emsdk.git",
+    "commit": "7f4280111b8477703938110161e480c85229f710"
+  },
+  "source": {
+    "mlkem-native": {
+      "repository": "https://github.com/pq-code-package/mlkem-native.git",
+      "tag": "v2.1.0",
+      "commit": "4d69d6b0358e678e3a694ea1bb8404a41770f68e"
+    },
+    "mldsa-native": {
+      "repository": "https://github.com/pq-code-package/mldsa-native.git",
+      "tag": "v2.1.0",
+      "commit": "c9999d77599a9f0f0281ad745ad59a83f177b22c"
+    }
+  },
+  "parameters": ["ML-KEM-1024", "ML-DSA-44"],
+  "compiler_flags": [
+    "-O2",
+    "-std=c99",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-DMLK_CONFIG_PARAMETER_SET=1024",
+    "-DMLD_CONFIG_PARAMETER_SET=44",
+    "-Wl,--no-entry",
+    "-Wl,--gc-sections",
+    "-Wl,--trace",
+    "-sSTANDALONE_WASM=1",
+    "-sFILESYSTEM=0",
+    "-sALLOW_MEMORY_GROWTH=1",
+    "-sINITIAL_MEMORY=16777216",
+    "-sMAXIMUM_MEMORY=268435456",
+    "-sSTACK_SIZE=1048576",
+    "-sEXPORTED_FUNCTIONS=<exported_symbols>"
+  ],
+  "exported_symbols": [
+    "malloc",
+    "free",
+    "aegis_mlkem1024_keypair",
+    "aegis_mlkem1024_encapsulate",
+    "aegis_mlkem1024_decapsulate",
+    "aegis_mldsa44_keypair",
+    "aegis_mldsa44_sign",
+    "aegis_mldsa44_verify"
+  ],
+  "translation_units": [
+    "mlkem-native/mlkem/mlkem_native.c",
+    "mldsa-native/mldsa/mldsa_native.c",
+    "wasm/src/pq_native_shim.c"
+  ],
+  "linked_runtime_objects": [
+    "crt1.o",
+    "libc.a(_Exit.o)",
+    "libc.a(__errno_location.o)",
+    "libc.a(abort.o)",
+    "libc.a(clock_gettime.o)",
+    "libc.a(emscripten_get_heap_size.o)",
+    "libc.a(stpncpy.o)",
+    "libc.a(strcmp.o)",
+    "libc.a(strdup.o)",
+    "libc.a(strlen.o)",
+    "libc.a(strncpy.o)",
+    "libc.a(wasi-helpers.o)",
+    "libcompiler_rt.a(stack_ops.o)",
+    "libdlmalloc.a(dlmalloc.o)",
+    "libdlmalloc.a(sbrk.o)",
+    "libstandalonewasm-nocatch-memgrow.a(__main_void.o)",
+    "libstandalonewasm-nocatch-memgrow.a(emscripten_memcpy.o)",
+    "libstandalonewasm-nocatch-memgrow.a(emscripten_memset.o)",
+    "libstandalonewasm-nocatch-memgrow.a(exit.o)",
+    "libstandalonewasm-nocatch-memgrow.a(standalone.o)"
+  ],
+  "runtime_license_components": {
+    "emscripten": "Emscripten standalone runtime and support objects; see emscripten-LICENSE.txt",
+    "musl": "Selected musl libc members; see musl-COPYRIGHT.txt",
+    "dlmalloc": "Doug Lea dlmalloc 2.8.6 public-domain dedication (CC0 1.0); see dlmalloc-PUBLIC-DOMAIN.txt",
+    "compiler-rt": "LLVM compiler-rt stack operations; see compiler-rt-LICENSE.TXT"
+  },
+  "third_party_licenses": [
+    "third-party-licenses/mlkem-native-LICENSE.txt",
+    "third-party-licenses/mldsa-native-LICENSE.txt",
+    "third-party-licenses/emscripten-LICENSE.txt",
+    "third-party-licenses/musl-COPYRIGHT.txt",
+    "third-party-licenses/compiler-rt-LICENSE.TXT",
+    "third-party-licenses/dlmalloc-PUBLIC-DOMAIN.txt"
+  ],
+  "build_script": "wasm/build.sh"
+}

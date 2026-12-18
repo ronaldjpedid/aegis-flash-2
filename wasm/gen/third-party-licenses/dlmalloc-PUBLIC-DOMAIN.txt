@@ -1,0 +1,14 @@
+Doug Lea dlmalloc 2.8.6
+
+The Emscripten 3.1.74 source file system/lib/dlmalloc.c states:
+
+"This is a version (aka dlmalloc) of malloc/free/realloc written by
+Doug Lea and released to the public domain, as explained at
+http://creativecommons.org/publicdomain/zero/1.0/"
+
+The linked libdlmalloc.a(dlmalloc.o) member is built from that allocator source.
+The linked libdlmalloc.a(sbrk.o) member is Emscripten support code and is
+covered by the Emscripten notices in emscripten-LICENSE.txt.
+
+Upstream source: https://github.com/emscripten-core/emscripten/blob/3.1.74/system/lib/dlmalloc.c
+Public-domain dedication reference: https://creativecommons.org/publicdomain/zero/1.0/

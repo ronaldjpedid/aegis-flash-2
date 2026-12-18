@@ -12,12 +12,7 @@ interface SignatureAlgorithm {
   publicKeySize: number;
   privateKeySize: number;
   signatureSize: number;
-  functions: {
-    keypair: string;
-    signature: string;
-    sign: string;
-    verify: string;
-  };
+  functions: { keypair: string; signature: string; verify: string };
 }
 
 interface AlgorithmManifest {
@@ -29,7 +24,7 @@ const algorithmsUrl = new URL(
   "../../../../wasm/gen/algorithms.json",
   import.meta.url,
 );
-const wasmUrl = new URL("../../../../wasm/gen/pqclean.wasm", import.meta.url);
+const wasmUrl = new URL("../../../../wasm/gen/aegis-pqc.wasm", import.meta.url);
 const sourceAlgorithms = JSON.parse(
   await Deno.readTextFile(algorithmsUrl),
 ) as AlgorithmManifest;
@@ -41,7 +36,7 @@ const signatureAlgorithms = sourceAlgorithms.sign.filter((algorithm) =>
 );
 if (kemAlgorithms.length !== 1 || signatureAlgorithms.length !== 1) {
   throw new Error(
-    "PQClean WASM manifest is missing the required ML-KEM-1024 or ML-DSA-44 algorithm",
+    "PQC WASM manifest is missing the required ML-KEM-1024 or ML-DSA-44 algorithm",
   );
 }
 const algorithms: AlgorithmManifest = {
@@ -66,13 +61,13 @@ function checkedRange(ptr: number, size: number): void {
     size < 0 ||
     ptr > memory.buffer.byteLength - size
   ) {
-    throw new RangeError("Invalid PQClean WASM memory range");
+    throw new RangeError("Invalid PQC WASM memory range");
   }
 }
 
 const instance = await WebAssembly.instantiate(wasmModule, {
   env: {
-    PQCLEAN_randombytes(ptr: number, nBytes: number) {
+    aegis_randombytes(ptr: number, nBytes: number) {
       // memory is set immediately after instantiate() returns (see below)
       const mem = new Uint8Array(memory.buffer);
       checkedRange(ptr, nBytes);
@@ -81,6 +76,10 @@ const instance = await WebAssembly.instantiate(wasmModule, {
           mem.subarray(ptr + offset, ptr + Math.min(offset + 65_536, nBytes)),
         );
       }
+      return 0;
+    },
+    emscripten_notify_memory_growth(_memoryIndex: number) {
+      // Memory views are recreated from memory.buffer for every operation.
     },
   },
   wasi_snapshot_preview1: {
@@ -106,19 +105,19 @@ const loadCopy = (ptr: number, size: number): Uint8Array => {
 // WASM memory allocators
 export const malloc = (size: number): number => {
   if (!Number.isSafeInteger(size) || size < 0) {
-    throw new RangeError("Invalid PQClean allocation size");
+    throw new RangeError("Invalid PQC allocation size");
   }
   const allocationSize = Math.max(size, 1);
   const ptr = (instance.exports.malloc as (n: number) => number)(
     allocationSize,
   );
-  if (ptr === 0) throw new Error("PQClean WASM allocation failed");
+  if (ptr === 0) throw new Error("PQC WASM allocation failed");
   checkedRange(ptr, allocationSize);
   return ptr;
 };
 export const free = (ptr: number): void => {
   if (!Number.isSafeInteger(ptr) || ptr <= 0) {
-    throw new RangeError("Invalid PQClean allocation pointer");
+    throw new RangeError("Invalid PQC allocation pointer");
   }
   (instance.exports.free as (p: number) => void)(ptr);
 };
@@ -244,12 +243,7 @@ export class SIG {
     publicKeySize: number;
     privateKeySize: number;
     signatureSize: number;
-    functions: {
-      keypair: string;
-      signature: string;
-      sign: string;
-      verify: string;
-    };
+    functions: { keypair: string; signature: string; verify: string };
   };
   publicKeySize: number;
   privateKeySize: number;

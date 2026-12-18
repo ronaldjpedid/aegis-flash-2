@@ -1,55 +1,100 @@
-# Third-party notices and release gate
+# Third-party notices
 
-## PQClean WebAssembly artifact — provenance review required
+## Cryptographic WebAssembly module
 
-The runtime loads `wasm/gen/pqclean.wasm` and its `algorithms.json` manifest
-through `src/vendor/pqclean/wasm/index.ts`. The shipped manifest and TypeScript
-wrapper now expose only ML-KEM-1024 and ML-DSA-44, but the retained WASM binary
-was built with additional algorithms. The repository does not retain the
-complete source tree or a reproducible build recipe for this binary. The legacy
-`sources.txt` recorded local absolute paths and has intentionally not been
-included in the production snapshot.
+The runtime loads `wasm/gen/aegis-pqc.wasm` and `algorithms.json` through the
+TypeScript compatibility wrapper. The former untraceable PQClean binary has
+been removed. The current module contains only the portable C implementations
+of ML-KEM-1024 and ML-DSA-44, the small AEGIS Flash ABI shim, and the selected
+Emscripten support runtime described below. Its exported operation names are
+AEGIS-specific and do not imply any additional source provenance.
 
-There is a useful but insufficient historical lead: retained pre-production
-commit `1e7a53d` last changed the WASM binary and recorded
-`external/node-pqclean` as gitlink `432e39ed89c77f36498a712ae9454980cac1477f`.
-Its source list names files beneath `external/node-pqclean/deps/PQClean`, but
-that commit has no `.gitmodules` URL, the submodule checkout is absent locally,
-and the gitlink does not resolve in the public `tniessen/node-pqclean`
-repository. This pin cannot currently be used to reproduce or license-audit the
-binary.
+### Source and build provenance
 
-PQClean's current repository README explains that individual implementation
-directories carry their own `LICENSE` files, common files may be public domain
-or MIT, and other repository code is under CC0. The current upstream
-`crypto_kem/ml-kem-1024/clean/LICENSE` and `crypto_sign/ml-dsa-44/clean/LICENSE`
-files identify those clean implementations as public domain / CC0. These current
-upstream files do **not** establish the license or source revision of every
-implementation embedded in this older, unpinned WASM artifact.
+- ML-KEM: [pq-code-package/mlkem-native](https://github.com/pq-code-package/mlkem-native),
+  tag `v2.1.0`, commit
+  `4d69d6b0358e678e3a694ea1bb8404a41770f68e`.
+- ML-DSA: [pq-code-package/mldsa-native](https://github.com/pq-code-package/mldsa-native),
+  tag `v2.1.0`, commit
+  `c9999d77599a9f0f0281ad745ad59a83f177b22c`.
+- Compiler: Emscripten 3.1.74, build
+  `1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5`.
+- Build recipe: [wasm/BUILDING.md](wasm/BUILDING.md) and
+  [wasm/build.sh](wasm/build.sh). The script checks exact source commits and
+  compiler version, selects the C backends and parameter sets, records build
+  settings and the artifact SHA-256 in `wasm/gen/build-provenance.json`, and
+  copies upstream license inventories beside the binary.
+- Entropy: the module imports `aegis_randombytes`; the runtime fulfills it with
+  Web Crypto `crypto.getRandomValues`. No test RNG is linked into the module.
 
-Upstream references:
+The former historical artifact used a gitlink with no recorded repository URL
+and no available source checkout. It is not included in the replacement module
+or distributed package.
 
-- [PQClean repository](https://github.com/PQClean/PQClean)
-- [PQClean licensing notes](https://github.com/PQClean/PQClean#license)
-- [ML-KEM-1024 clean implementation license](https://github.com/PQClean/PQClean/blob/master/crypto_kem/ml-kem-1024/clean/LICENSE)
-- [ML-DSA-44 clean implementation license](https://github.com/PQClean/PQClean/blob/master/crypto_sign/ml-dsa-44/clean/LICENSE)
+### License notices
 
-**Do not publish this WASM artifact yet.** Before public release, either (1)
-rebuild a minimal artifact from a pinned, reviewed source revision and include
-its source provenance, build instructions, and all applicable license notices,
-or (2) map the existing binary to its exact source revision and audit every
-included implementation's license. PQClean is archived; evaluate a maintained
-implementation source as part of that review. The MIT license in `LICENSE`
-covers AEGIS Flash application code, not third-party code or this unresolved
-binary provenance.
+The compiled library C/header files in each pinned upstream source tree carry
+the per-file SPDX choice `Apache-2.0 OR ISC OR MIT`. AEGIS Flash selects the MIT
+option for those library files. The full upstream `LICENSE` files are included
+in `wasm/gen/third-party-licenses/` and in the published package. Test-only RNG
+code, benchmark code, examples, proofs, documentation, and native platform
+backends are not compiled into this artifact. The upstream notices do not
+replace the MIT license for AEGIS Flash application code.
+
+### Linked Emscripten support runtime licenses
+
+The Emscripten 3.1.74 linker trace was inspected and is recorded as the exact
+`linked_runtime_objects` list in `wasm/gen/build-provenance.json`. The build
+rejects a changed archive-member set until it is reviewed. It links members
+from `libstandalonewasm-nocatch-memgrow.a`, `libc.a`, `libcompiler_rt.a`, and
+`libdlmalloc.a`; it does not link a C++ runtime, mimalloc, or Node.js runtime.
+
+- Emscripten standalone/runtime and support objects are covered by the
+  upstream MIT and University of Illinois/NCSA license options. The complete
+  Emscripten notice is included as
+  `wasm/gen/third-party-licenses/emscripten-LICENSE.txt`.
+- The selected libc members include musl code and Emscripten-specific support.
+  The full musl copyright/license inventory, including its compatible
+  third-party notices, is included as
+  `wasm/gen/third-party-licenses/musl-COPYRIGHT.txt`.
+- `libdlmalloc.a(dlmalloc.o)` contains Doug Lea's dlmalloc 2.8.6 allocator,
+  whose source declares a public-domain dedication referencing CC0 1.0. The
+  linked `sbrk.o` support member is covered by the Emscripten notice. The
+  attribution and source reference are included as
+  `wasm/gen/third-party-licenses/dlmalloc-PUBLIC-DOMAIN.txt`.
+- `libcompiler_rt.a(stack_ops.o)` is from LLVM compiler-rt. Its full bundled
+  license and exception text is included as
+  `wasm/gen/third-party-licenses/compiler-rt-LICENSE.TXT`.
+
+The build copies these notices from the exact selected SDK installation and
+publishes them beside the module. The Emscripten notice also mentions Node.js
+source used by Emscripten's compiler tooling; that mention is retained as part
+of the upstream notice, but no Node.js runtime object is linked into this WASM
+module.
+
+### Validation and limitations
+
+The pinned upstream C-backend KAT checks for ML-KEM-1024 and ML-DSA-44 passed
+against each project's `META.yml` transcript hashes. Product tests exercise
+key generation, encapsulation/decapsulation, signing/verification, and
+end-to-end container operations against the generated WASM. A separate test
+checks the module's host imports, required exports, and artifact hash. CI
+rebuilds the module before running the suite. These checks do not constitute
+independent cryptographic review, FIPS 140 validation, NIST algorithm
+validation of this product, or an audit of every compiler transformation.
+
+The selected upstream implementations do not claim Emscripten-specific support;
+this build is validated by the pinned toolchain build and the project's Deno
+runtime tests. Review [wasm/BUILDING.md](wasm/BUILDING.md) before changing any
+source pin, compiler setting, entropy bridge, or exported ABI.
 
 ## MCP dependencies
 
 The MCP server imports the Model Context Protocol TypeScript server package and
 Zod through Deno's npm compatibility layer. Versions are pinned in `deno.json`
 and `deno.lock`; their package-level license metadata and notices remain with
-those dependencies. If distributing a separately bundled executable, include the
-corresponding dependency notices in that distribution.
+those dependencies. If distributing a separately bundled executable, include
+the corresponding dependency notices in that distribution.
 
 ## Standards references
 

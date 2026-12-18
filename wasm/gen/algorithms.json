@@ -8,9 +8,9 @@
       "keySize": 32,
       "encryptedKeySize": 1568,
       "functions": {
-        "keypair": "PQCLEAN_MLKEM1024_CLEAN_crypto_kem_keypair",
-        "enc": "PQCLEAN_MLKEM1024_CLEAN_crypto_kem_enc",
-        "dec": "PQCLEAN_MLKEM1024_CLEAN_crypto_kem_dec"
+        "keypair": "aegis_mlkem1024_keypair",
+        "enc": "aegis_mlkem1024_encapsulate",
+        "dec": "aegis_mlkem1024_decapsulate"
       }
     }
   ],
@@ -22,11 +22,9 @@
       "privateKeySize": 2560,
       "signatureSize": 2420,
       "functions": {
-        "keypair": "PQCLEAN_MLDSA44_CLEAN_crypto_sign_keypair",
-        "signature": "PQCLEAN_MLDSA44_CLEAN_crypto_sign_signature",
-        "sign": "PQCLEAN_MLDSA44_CLEAN_crypto_sign",
-        "verify": "PQCLEAN_MLDSA44_CLEAN_crypto_sign_verify",
-        "open": "PQCLEAN_MLDSA44_CLEAN_crypto_sign_open"
+        "keypair": "aegis_mldsa44_keypair",
+        "signature": "aegis_mldsa44_sign",
+        "verify": "aegis_mldsa44_verify"
       }
     }
   ]

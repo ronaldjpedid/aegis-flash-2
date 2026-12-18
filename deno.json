@@ -25,7 +25,9 @@
       "THIRD_PARTY_NOTICES.md",
       "src/**",
       "wasm/gen/algorithms.json",
-      "wasm/gen/pqclean.wasm"
+      "wasm/gen/aegis-pqc.wasm",
+      "wasm/gen/build-provenance.json",
+      "wasm/gen/third-party-licenses/**"
     ],
     "exclude": ["tests/**"]
   },
@@ -35,6 +37,7 @@
     "mcp:http": "deno run --allow-read=wasm/gen --allow-net=127.0.0.1:8000 --allow-env=AEGIS_MCP_FILESYSTEM_MODE,AEGIS_MCP_ALLOWED_DIRS,AEGIS_MCP_ALLOW_PRIVATE_KEY_RETURN,AEGIS_MCP_ALLOW_PLAINTEXT_RETURN,AEGIS_MCP_MAX_BYTES,AEGIS_MCP_MAX_FILE_BYTES,AEGIS_MCP_HOST,AEGIS_MCP_PORT,AEGIS_MCP_TOKEN,AEGIS_MCP_ALLOWED_HOSTS,AEGIS_MCP_ALLOWED_ORIGINS src/mcp/http.ts",
     "check": "deno check src/index.ts src/cli.ts src/mcp/stdio.ts src/mcp/http.ts",
     "test": "deno test --allow-read --allow-write --allow-run tests/",
+    "wasm:build": "bash wasm/build.sh",
     "lint": "deno lint src/ tests/",
     "fmt": "deno fmt src/ tests/",
     "fmt:check": "deno fmt --check src/ tests/"

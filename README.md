@@ -6,10 +6,11 @@ HKDF-SHA-256 and AES-256-GCM in a versioned, chunk-authenticated container. The
 same core is available as a Deno library, CLI, and optional Model Context
 Protocol (MCP) server.
 
-> **Release gate:** This is the 2.0.0 production snapshot, but do not publish it
-> until the WebAssembly provenance and third-party licensing review described in
-> [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) is complete. The checked-in
-> WASM build does not record its upstream commit or a reproducible build recipe.
+> **WASM provenance:** The previous untraceable PQClean binary has been replaced
+> by a minimal artifact built from pinned ML-KEM/ML-DSA sources. Rebuild details,
+> source commits, compiler version, artifact hash, and bundled upstream license
+> files are documented in [wasm/BUILDING.md](wasm/BUILDING.md) and
+> [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Requirements
 
@@ -22,7 +23,7 @@ From a checkout, generate an identity. The public bundle can be shared; keep
 both private-key files private.
 
 ```sh
-deno run --allow-read=wasm/gen --allow-write=./keys src/cli.ts flash-keys --output ./keys
+deno run --allow-read=wasm/gen,./keys --allow-write=./keys src/cli.ts flash-keys --output ./keys
 ```
 
 The output directory contains `identity.public.json`, `identity.kem.private`,
@@ -36,16 +37,19 @@ trusted channel. A bundle's self-signature proves internal consistency, not who
 owns the key.
 
 ```sh
-deno run --allow-read=wasm/gen,./keys --allow-write=./keys src/cli.ts flash-keys verify \
+deno run --allow-read=wasm/gen,./keys src/cli.ts flash-keys verify \
   --input ./keys/identity.public.json \
   --trusted-fingerprint <64-hex-fingerprint>
 ```
 
 Encrypt and decrypt files (replace the permission paths with the minimum paths
-your workflow needs):
+your workflow needs, and create the input/output directories first). Output
+directories need read access for metadata and overwrite checks as well as write
+access. In unattended subprocesses, add Deno's `--no-prompt` flag so missing
+permissions fail rather than waiting for terminal input.
 
 ```sh
-deno run --allow-read=wasm/gen,./keys,./input --allow-write=./output src/cli.ts encrypt \
+deno run --allow-read=wasm/gen,./keys,./input,./output --allow-write=./output src/cli.ts encrypt \
   --input ./input/secret.bin \
   --output ./output/secret.aegis \
   --recipient ./keys/identity.public.json \
@@ -178,16 +182,25 @@ supplied tasks.
 ## Development and validation
 
 ```sh
+deno task wasm:build # requires Emscripten 3.1.74 and network access to pinned source tags
 deno task fmt:check
 deno task lint
 deno task check
 deno task test
+deno publish --dry-run --allow-dirty
+git diff --check
 ```
 
 The tests exercise cryptographic round trips, tampering and malformed
 containers, file permissions and cleanup, MCP tool registration and policies,
 and a real CLI subprocess round trip. The CLI test requires Deno's `--allow-run`
 permission, included in `deno task test`.
+
+The publish dry-run validates packaging without publishing. Passing local
+checks is integration evidence, not independent cryptographic review. Remote
+CI and external security review remain outstanding release gates. Review the
+exact worktree before staging; do not commit, push, or publish without explicit
+authorization.
 
 ## Security limitations
 
@@ -200,8 +213,8 @@ permission, included in `deno task test`.
 - Use narrow Deno permissions. Do not use `--allow-all` for untrusted files or
   MCP clients.
 - This project has not undergone an independent security audit. See
-  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for a provenance issue that
-  must be resolved before public publication.
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party source,
+  licensing, and validation details.
 
 ## License
 

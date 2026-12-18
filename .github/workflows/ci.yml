@@ -17,6 +17,17 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.9.9
+      - name: Set up Emscripten 3.1.74
+        run: |
+          git init "$RUNNER_TEMP/emsdk"
+          git -C "$RUNNER_TEMP/emsdk" fetch --depth 1 https://github.com/emscripten-core/emsdk.git 7f4280111b8477703938110161e480c85229f710
+          git -C "$RUNNER_TEMP/emsdk" checkout --detach FETCH_HEAD
+          "$RUNNER_TEMP/emsdk/emsdk" install 3.1.74
+          "$RUNNER_TEMP/emsdk/emsdk" activate 3.1.74
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          echo "$PATH" >> "$GITHUB_PATH"
+          echo "EMSDK=$RUNNER_TEMP/emsdk" >> "$GITHUB_ENV"
+      - run: deno task wasm:build
       - run: deno task fmt:check
       - run: deno task lint
       - run: deno task check
