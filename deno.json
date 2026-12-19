@@ -5,6 +5,7 @@
   "nodeModulesDir": "none",
   "exports": {
     ".": "./src/index.ts",
+    "./types": "./src/types.ts",
     "./cli": "./src/cli.ts",
     "./mcp/stdio": "./src/mcp/stdio.ts",
     "./mcp/http": "./src/mcp/http.ts"
@@ -39,7 +40,7 @@
     "start": "deno run --allow-read=wasm/gen,. --allow-write=. src/cli.ts",
     "mcp:stdio": "deno run --allow-read=wasm/gen --allow-env=AEGIS_MCP_FILESYSTEM_MODE,AEGIS_MCP_ALLOWED_DIRS,AEGIS_MCP_ALLOW_PRIVATE_KEY_RETURN,AEGIS_MCP_ALLOW_PLAINTEXT_RETURN,AEGIS_MCP_MAX_BYTES,AEGIS_MCP_MAX_FILE_BYTES,AEGIS_MCP_HOST,AEGIS_MCP_PORT,AEGIS_MCP_TOKEN,AEGIS_MCP_ALLOWED_HOSTS,AEGIS_MCP_ALLOWED_ORIGINS src/mcp/stdio.ts",
     "mcp:http": "deno run --allow-read=wasm/gen --allow-net=127.0.0.1:8000 --allow-env=AEGIS_MCP_FILESYSTEM_MODE,AEGIS_MCP_ALLOWED_DIRS,AEGIS_MCP_ALLOW_PRIVATE_KEY_RETURN,AEGIS_MCP_ALLOW_PLAINTEXT_RETURN,AEGIS_MCP_MAX_BYTES,AEGIS_MCP_MAX_FILE_BYTES,AEGIS_MCP_HOST,AEGIS_MCP_PORT,AEGIS_MCP_TOKEN,AEGIS_MCP_ALLOWED_HOSTS,AEGIS_MCP_ALLOWED_ORIGINS src/mcp/http.ts",
-    "check": "deno check src/index.ts src/cli.ts src/mcp/stdio.ts src/mcp/http.ts scripts/coverage.ts",
+    "check": "deno check src/index.ts src/types.ts src/cli.ts src/mcp/stdio.ts src/mcp/http.ts scripts/coverage.ts",
     "test": "deno test --no-prompt --allow-read --allow-write --allow-run --allow-env=AEGIS_MCP_FILESYSTEM_MODE,AEGIS_MCP_ALLOWED_DIRS,AEGIS_MCP_ALLOW_PRIVATE_KEY_RETURN,AEGIS_MCP_ALLOW_PLAINTEXT_RETURN,AEGIS_MCP_MAX_BYTES,AEGIS_MCP_MAX_FILE_BYTES,AEGIS_MCP_HOST,AEGIS_MCP_PORT,AEGIS_MCP_TOKEN,AEGIS_MCP_ALLOWED_HOSTS,AEGIS_MCP_ALLOWED_ORIGINS --allow-net=127.0.0.1 tests/",
     "test:coverage": "deno test --no-prompt --allow-read --allow-write --allow-run --allow-env=AEGIS_MCP_FILESYSTEM_MODE,AEGIS_MCP_ALLOWED_DIRS,AEGIS_MCP_ALLOW_PRIVATE_KEY_RETURN,AEGIS_MCP_ALLOW_PLAINTEXT_RETURN,AEGIS_MCP_MAX_BYTES,AEGIS_MCP_MAX_FILE_BYTES,AEGIS_MCP_HOST,AEGIS_MCP_PORT,AEGIS_MCP_TOKEN,AEGIS_MCP_ALLOWED_HOSTS,AEGIS_MCP_ALLOWED_ORIGINS --allow-net=127.0.0.1 --coverage=coverage --coverage-raw-data-only --clean tests/ && deno task coverage:report && deno task coverage:check",
     "coverage:report": "deno coverage --include='[/\\\\]src[/\\\\]' --exclude='[/\\\\]src[/\\\\]vendor[/\\\\]|[/\\\\]tests[/\\\\]' --lcov --output=coverage/lcov.info coverage && deno coverage --include='[/\\\\]src[/\\\\]' --exclude='[/\\\\]src[/\\\\]vendor[/\\\\]|[/\\\\]tests[/\\\\]' --html coverage && deno run --no-prompt --allow-read=src,coverage --allow-write=coverage scripts/coverage.ts",

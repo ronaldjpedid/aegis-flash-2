@@ -89,6 +89,12 @@ Until then, import the source entry point from a local checkout. Importing the
 crypto module loads the WASM and algorithm manifest, so the executing Deno
 process needs read permission for the published `wasm/gen` assets.
 
+TypeScript declarations are supplied by the typed source files; a separate
+generated declaration package is not required for Deno consumers. The public
+types are re-exported from the package root and the `./types` subpath. After
+JSR publication, consumers can import them from
+`jsr:@ronaldjpedid/aegis-flash/types`.
+
 ```ts
 import {
   assertTrustedFlashIdentity,

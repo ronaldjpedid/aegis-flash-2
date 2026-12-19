@@ -14,8 +14,6 @@ export {
   assertTrustedFlashIdentity,
   decodeBase64,
   encodeBase64,
-  type FlashIdentityMaterial,
-  type FlashIdentityPublic,
   generateFlashIdentity,
   KEM_ALGORITHM,
   SIGNATURE_ALGORITHM,
@@ -24,6 +22,12 @@ export {
 export {
   readPrivateKey,
   readPublicIdentity,
-  type SavedFlashIdentity,
   saveFlashIdentity,
 } from "./keyfiles.ts";
+export type {
+  EncryptOptions,
+  FileOptions,
+  FlashIdentityMaterial,
+  FlashIdentityPublic,
+  SavedFlashIdentity,
+} from "./types.ts";
